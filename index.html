@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Digital Clock</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-glow: rgba(0, 255, 242, 0.5);
+        }
+
+        body {
+            background: #0f172a;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* Latar belakang animasi partikel */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(0, 0); }
+            to { transform: translate(100px, 100px); }
+        }
+
+        /* Efek Glassmorphism untuk Jam */
+        .clock-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .clock-container:hover {
+            transform: scale(1.02);
+            border-color: rgba(0, 255, 242, 0.3);
+        }
+
+        .time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 6rem;
+            font-weight: 700;
+            letter-spacing: -2px;
+            background: linear-gradient(to bottom, #fff 40%, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        .date {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+        }
+
+        .seconds {
+            font-size: 2.5rem;
+            margin-left: 10px;
+            opacity: 0.7;
+        }
+
+        /* Badge Detik Berjalan */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #00fff2, transparent);
+            transition: width 1s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background" id="bg-canvas">
+        <div class="orb w-96 h-96 bg-cyan-500 top-10 left-10"></div>
+        <div class="orb w-80 h-80 bg-purple-600 bottom-10 right-10" style="animation-delay: -5s;"></div>
+    </div>
+
+    <div class="clock-container">
+        <div class="date" id="date-display">MEMUAT TANGGAL...</div>
+        <div class="time">
+            <span id="hour">00</span>:<span id="min">00</span><span class="seconds" id="sec">00</span>
+        </div>
+        <div class="text-xs mt-4 font-light text-slate-500 uppercase tracking-widest">Digital Precision Engine</div>
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            
+            // Format Jam, Menit, Detik
+            let h = now.getHours().toString().padStart(2, '0');
+            let m = now.getMinutes().toString().padStart(2, '0');
+            let s = now.getSeconds().toString().padStart(2, '0');
+
+            // Update DOM
+            document.getElementById('hour').textContent = h;
+            document.getElementById('min').textContent = m;
+            document.getElementById('sec').textContent = s;
+
+            // Update Progress Bar (berdasarkan detik)
+            const progress = (now.getSeconds() / 60) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+
+            // Format Tanggal Indonesia
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('id-ID', options);
+            document.getElementById('date-display').textContent = dateStr;
+        }
+
+        // Jalankan setiap detik
+        setInterval(updateClock, 1000);
+        updateClock(); // Panggil langsung agar tidak menunggu 1 detik pertama
+
+        // Efek interaktif mengikuti mouse sedikit
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth / 2) / 50;
+            const moveY = (e.clientY - window.innerHeight / 2) / 50;
+            document.querySelector('.clock-container').style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+    </script>
+</body>
+</html>
